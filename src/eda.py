@@ -22,29 +22,9 @@ from sklearn.model_selection import StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+from src.cleaning import haversine_miles
 from src.config import DATE_COL, FIGURES_DIR, ID_COL, RANDOM_SEED, REPORTS_DIR, TARGET_COL
 from src.data import load_december_inputs, load_train_test, load_validation
-
-EARTH_RADIUS_MILES = 3958.7613
-
-
-def haversine_miles(
-    lat1: pd.Series | np.ndarray,
-    lon1: pd.Series | np.ndarray,
-    lat2: pd.Series | np.ndarray,
-    lon2: pd.Series | np.ndarray,
-) -> np.ndarray:
-    """Compute great-circle distance in miles between lat/lon pairs."""
-    lat1_rad = np.radians(np.asarray(lat1, dtype=float))
-    lon1_rad = np.radians(np.asarray(lon1, dtype=float))
-    lat2_rad = np.radians(np.asarray(lat2, dtype=float))
-    lon2_rad = np.radians(np.asarray(lon2, dtype=float))
-
-    dlat = lat2_rad - lat1_rad
-    dlon = lon2_rad - lon1_rad
-    a = np.sin(dlat / 2.0) ** 2 + np.cos(lat1_rad) * np.cos(lat2_rad) * np.sin(dlon / 2.0) ** 2
-    c = 2.0 * np.arcsin(np.sqrt(np.clip(a, 0.0, 1.0)))
-    return EARTH_RADIUS_MILES * c
 
 
 def compute_psi(train_vals: np.ndarray, val_vals: np.ndarray, bins: int = 10) -> float:
