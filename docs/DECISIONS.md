@@ -74,6 +74,12 @@ This document records engineering decisions, modeling assumptions, data-handling
 - **Clean-checkout reproducibility**: Extracted a clean `HEAD` checkout with a brand-new `.venv`, installed `requirements.txt`, ran `python -m src.run_all --predict-only` and `score.py`, and confirmed byte-for-byte identical SHA256 hashes for both `validation_predictions.csv` (`E2B21739567C9698B51129648A1F8E3195CD801D625440013983C20DC61E2502`) and `data/december_chart_inputs.csv` (`709BBE1B2938FF5141194DEB5C91C09284440C7A195E645264158D7990E39386`).
 - **Tracked chart**: Unignored `scorer_results/candidate_december.png` in `.gitignore` so the official scorer chart is committed cleanly.
 
+## Phase 8 — Technical Report
+
+- **Report format & generator**: Added `reportlab>=4.0,<6` (`5.1.3`) to `requirements.txt` and created `src/build_report.py` to programmatically generate `reports/Freight_Rate_Report.pdf` (4 pages) directly from verified CSV outputs (`validation_folds.csv`, `model_metrics.csv`, `ablation_metrics.csv`) and saved figures (`07_validation_folds.png`, `08_model_comparison.png`, `09_error_analysis_and_importance.png`, and `scorer_results/candidate_december.png`).
+- **Visual inspection**: Rendered all 4 pages of `reports/Freight_Rate_Report.pdf`, caught and fixed a single-line table-header wrap on Page 1, and re-verified clean layout across all 4 pages.
+
+
 
 
 

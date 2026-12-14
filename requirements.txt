@@ -4,3 +4,4 @@ pandas>=2.0,<3
 scipy>=1.14,<2
 scikit-learn>=1.5,<2
 lightgbm>=4.7,<5
+reportlab>=4.0,<6
