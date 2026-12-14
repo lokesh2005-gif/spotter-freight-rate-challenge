@@ -3,3 +3,4 @@ numpy>=1.26,<3
 pandas>=2.0,<3
 scipy>=1.14,<2
 scikit-learn>=1.5,<2
+lightgbm>=4.7,<5

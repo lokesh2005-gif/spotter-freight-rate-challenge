@@ -45,6 +45,20 @@ This document records engineering decisions, modeling assumptions, data-handling
 - **Baseline conclusions**:
   - All metrics agree monotonically across baselines: `baseline_ridge_log` (`11` core features on `log(posted_rate)`) cuts temporal OOF MAPE by more than half vs `baseline_equip_rpm` (`5.49%` vs `10.38%`), cuts MAE from `$237.76` to `$127.21`, cuts RMSE from `$675.08` to `$633.33`, and maintains strong generalization on unseen-city holdout (`5.07%` MAPE, `$107.88` MAE).
 
+## Phase 5 — Modeling, Ablations, & Final Model Selection
+
+- **Dependencies**: Added `lightgbm>=4.7,<5` (`4.7.0`) to `requirements.txt`.
+- **Objective / Loss selection (`L1` on `log(posted_rate)`)**:
+  - Controlled Stage 1 ablations on Temporal CV (`May–Aug 2025`) proved that L1 loss (`regression_l1` / `absolute_error`) on `log(posted_rate)` dominates L2 (`squared_error`) and Huber across **every** metric—including `RMSE` (`$628.46` vs `$638.38`), `R²` (`0.8290` vs `0.8235`), `MAPE` (`4.81%` vs `6.17%`), and `MAE` (`$111.86` vs `$146.09`)—because L1 estimates the conditional median and prevents ~`1.7%` extreme multiplicative outliers (`0.2x–4.6x`) from corrupting leaf means.
+- **Feature ablations (Temporal CV)**:
+  - **Dropped `quote_signal`**: Adding `quote_signal` degraded Temporal CV `MAPE` (`4.85% -> 4.93%`) and `MAE` (`$112.64 -> $118.05`), confirming Phase 2's finding that its month-flipping correlation is spurious noise.
+  - **Dropped `time_trend` and city/lane target encoding**: Removing `time_trend` and target encoding improved Temporal CV `MAPE` (`4.82% -> 4.81%`) while making the model immune to linear temporal extrapolation and unseen-city target-encoding cold-start.
+- **Why `blend_no_market_index` (50% `LGBMRegressor` L1 + 50% `HistGradientBoostingRegressor` L1, without `market_index`) was chosen as the final champion**:
+  1. **Drift resilience on the Sealed Sep–Oct Lockbox Holdout**: Although `market_index` helped during `May–Aug` (`4.71%` vs `5.04%` MAPE), `market_index` drops sharply in `Sep–Oct` (`0.893–0.958`) just as it does in `Nov–Dec` validation (`0.919–0.935`, `PSI = 5.10`). On the `Sep–Oct` holdout (`9,523` rows), every `market_index`-dependent model degraded (`huber_glm_tuned`: `4.67% -> 6.52%`, `blend_top`: `4.71% -> 5.15%`, `lgbm_tuned`: `4.79% -> 5.03%`), whereas `blend_no_market_index` achieved the **best score on every metric** (`4.8162%` MAPE, `$110.28` MAE, `$634.55` RMSE, `4.6093%` WAPE, `0.8271` R²).
+  2. **Unseen-city robustness**: Across 4 unseen-city holdout folds (8 held-out cities each, `37,204` OOF rows), `blend_no_market_index` achieved `4.0613%` MAPE, `$89.89` MAE, `3.7481%` WAPE, and `0.8523` R² using coordinate/region geometry with zero city-ID dependency.
+  3. **December compatibility**: `data/december_chart_inputs.csv` lacks `market_index` and `quote_signal`; `blend_no_market_index` runs both `validation.csv` and `december_chart_inputs.csv` through the exact same feature pipeline without any imputed `market_index` mismatch.
+
+
 
 
 

@@ -45,6 +45,7 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
         region_smoothing: float = 30.0,
         include_time_trend: bool = True,
         include_target_encoding: bool = True,
+        include_market_index: bool = True,
         include_quote_signal: bool = False,
         n_oof_splits: int = 5,
         random_state: int = RANDOM_SEED,
@@ -55,6 +56,7 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
         self.region_smoothing = region_smoothing
         self.include_time_trend = include_time_trend
         self.include_target_encoding = include_target_encoding
+        self.include_market_index = include_market_index
         self.include_quote_signal = include_quote_signal
         self.n_oof_splits = n_oof_splits
         self.random_state = random_state
@@ -184,8 +186,6 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
             "weight_is_missing": df["weight_is_missing"].to_numpy(dtype=float),
             "weight_was_negative": df["weight_was_negative"].to_numpy(dtype=float),
             "weight_at_cap": df["weight_at_cap"].to_numpy(dtype=float),
-            "market_index": df["market_index_clean"].to_numpy(dtype=float),
-            "market_index_missing": df["market_index_missing"].to_numpy(dtype=float),
             "pickup_lat": df["pickup_lat"].to_numpy(dtype=float),
             "pickup_lon": df["pickup_lon"].to_numpy(dtype=float),
             "delivery_lat": df["delivery_lat"].to_numpy(dtype=float),
@@ -217,6 +217,10 @@ class FeatureEngineer(BaseEstimator, TransformerMixin):
 
         if self.include_time_trend:
             feats["time_trend"] = time_trend
+
+        if self.include_market_index:
+            feats["market_index"] = df["market_index_clean"].to_numpy(dtype=float)
+            feats["market_index_missing"] = df["market_index_missing"].to_numpy(dtype=float)
 
         if self.include_quote_signal:
             feats["quote_signal"] = df["quote_signal_clean"].to_numpy(dtype=float)
