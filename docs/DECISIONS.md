@@ -31,5 +31,20 @@ This document records engineering decisions, modeling assumptions, data-handling
   - Derived 6 US freight regions via `KMeans` fit solely on unique training city coordinates, plus origin/dest coordinates, diffs, bearing `sin/cos`, and cyclical + linear calendar features.
   - Computed smoothed `log_rate` residual effects (`log(rate) ~ log(distance) + equipment` OLS residual) for pickup, delivery, lane, and coordinate region strictly on training data—using internal 5-fold out-of-fold estimation inside `fit_transform` to prevent self-leakage—and falling back safely to `0.0` (or mean of pickup/delivery effects for unseen lanes) when encountering the 8 validation-only cities.
 
+## Phase 4 — Validation Design & Baselines
+
+- **Primary validation scheme (Temporal Expanding-Window CV + Sealed Final Holdout)**:
+  - Because `data/validation.csv` (`2025-11-01..2025-12-31`) is strictly future relative to `data/train_test.csv` (`2025-01-01..2025-10-31`), random K-fold is rejected as primary validation.
+  - Reserved the final 2 months (`2025-09-01..2025-10-31`, `9,523` rows) as a **sealed lockbox holdout** mirroring the 2-month `Nov-Dec` horizon and lower `market_index` regime (`0.89–0.96`). It remains strictly untouched until Phase 5 final model selection.
+  - Built 4 expanding-window forward-chaining CV folds on `2025-01-01..2025-08-31` predicting May, June, July, and August 2025 (`19,367` total non-overlapping OOF predictions) with a **3-day embargo gap** between training end and test start to prevent adjacent-day market/autocorrelation leakage.
+- **Secondary robustness check (City-Group Holdout)**:
+  - Partitioned 32 of the 64 development cities into 4 disjoint groups of 8 cities (`RANDOM_SEED = 42`), holding out all rows where either `pickup` or `delivery` belongs to the 8-city group (`37,204` total OOF test rows across 4 folds). This directly mirrors the 8 validation-only cities (`1,447` rows) with zero city overlap between training and test folds.
+- **Selection metric justification**:
+  - Spotter's official metric is undisclosed. Chose **MAPE** as the primary selection metric, with **MAE**, **WAPE**, **sMAPE**, **RMSE**, **R2**, and **RMSLE** tracked alongside it to verify cross-metric agreement.
+  - Rationale: freight rates span `$57..$25,533` (`446x` range) with ~`1.7%` extreme multiplicative outliers (`0.2x..4.6x`). RMSE is disproportionately dominated by long-haul `$20k+` errors, whereas MAPE weights relative percentage accuracy uniformly across short and long hauls and aligns directly with modeling `log(posted_rate)`. WAPE and MAE additionally guard dollar-volume accuracy.
+- **Baseline conclusions**:
+  - All metrics agree monotonically across baselines: `baseline_ridge_log` (`11` core features on `log(posted_rate)`) cuts temporal OOF MAPE by more than half vs `baseline_equip_rpm` (`5.49%` vs `10.38%`), cuts MAE from `$237.76` to `$127.21`, cuts RMSE from `$675.08` to `$633.33`, and maintains strong generalization on unseen-city holdout (`5.07%` MAPE, `$107.88` MAE).
+
+
 
 

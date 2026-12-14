@@ -1,0 +1,11 @@
+scheme,fold,train_start,train_end,gap_days,test_start,test_end,train_rows,test_rows,held_out_cities
+temporal_expanding,temporal_fold_1_may,2025-01-01,2025-04-27,3,2025-05-01,2025-05-31,18620,4913,
+temporal_expanding,temporal_fold_2_jun,2025-01-01,2025-05-28,3,2025-06-01,2025-06-30,23495,4783,
+temporal_expanding,temporal_fold_3_jul,2025-01-01,2025-06-27,3,2025-07-01,2025-07-31,28344,4912,
+temporal_expanding,temporal_fold_4_aug,2025-01-01,2025-07-28,3,2025-08-01,2025-08-31,33218,4759,
+city_group_holdout,city_holdout_fold_1,2025-01-01,2025-08-28,0,2025-01-01,2025-08-28,29239,8800,"Baton Rouge, Dayton, Detroit, Greensboro, Houston, Jacksonville, Nashville, San Francisco"
+city_group_holdout,city_holdout_fold_2,2025-01-01,2025-08-28,0,2025-01-01,2025-08-28,27935,10104,"Bakersfield, Fresno, Harrisburg, Lexington, New York, Philadelphia, Tucson, Washington"
+city_group_holdout,city_holdout_fold_3,2025-01-01,2025-08-28,0,2025-01-01,2025-08-28,28244,9795,"Austin, Fort Wayne, Reno, Richmond, Savannah, Shreveport, Syracuse, Toledo"
+city_group_holdout,city_holdout_fold_4,2025-01-01,2025-08-28,0,2025-01-01,2025-08-28,29534,8505,"Boston, Corpus Christi, Green Bay, Hartford, Indianapolis, Madison, Mobile, Tampa"
+final_holdout_sealed,final_holdout_sep_oct,2025-01-01,2025-08-28,3,2025-09-01,2025-10-31,38039,9523,(sealed until Phase 5 final selection)
+submission_unlabeled,validation_nov_dec,2025-01-01,2025-10-31,0,2025-11-01,2025-12-31,48000,12000,"8 validation-only cities (1,447 rows)"
