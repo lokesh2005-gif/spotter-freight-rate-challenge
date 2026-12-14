@@ -79,6 +79,12 @@ This document records engineering decisions, modeling assumptions, data-handling
 - **Report format & generator**: Added `reportlab>=4.0,<6` (`5.1.3`) to `requirements.txt` and created `src/build_report.py` to programmatically generate `reports/Freight_Rate_Report.pdf` (4 pages) directly from verified CSV outputs (`validation_folds.csv`, `model_metrics.csv`, `ablation_metrics.csv`) and saved figures (`07_validation_folds.png`, `08_model_comparison.png`, `09_error_analysis_and_importance.png`, and `scorer_results/candidate_december.png`).
 - **Visual inspection**: Rendered all 4 pages of `reports/Freight_Rate_Report.pdf`, caught and fixed a single-line table-header wrap on Page 1, and re-verified clean layout across all 4 pages.
 
+## Phase 9 — README & GitHub Preparation
+
+- **Documentation**: Replaced initial `README.md` with full setup, reproduction (`src/run_all.py`, `src/build_report.py`, `score.py`), expected outputs, determinism notes, key decisions, and verified results summary.
+- **Repository hygiene**: Verified all required submission artifacts (`data/*.csv`, `validation_predictions.csv`, `reports/Freight_Rate_Report.pdf`, `scorer_results/candidate_december.png`, `requirements.txt`, `score.py`, `src/`) are tracked while `.venv/`, `__pycache__/`, and scratch files are ignored.
+
+
 
 
 
