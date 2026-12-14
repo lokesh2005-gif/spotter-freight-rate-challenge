@@ -68,6 +68,13 @@ This document records engineering decisions, modeling assumptions, data-handling
   - Because `blend_no_market_index` excludes both `market_index` and `quote_signal`, December predictions use the exact same model and feature pipeline as `validation.csv` without artificial training-median `market_index` imputation.
   - **Documented limitation**: Without `market_index`, December day-to-day variation (`$821.58–$838.64`, mean `$829.44`, `$2.304/mi`) reflects learned seasonal calendar curves (`month`, `day_of_week`, `day_of_year`) and lane/equipment/weight structure rather than any unobserved December-specific spot-market index shock. Furthermore, `train_test.csv` ends `2025-10-31`, so December calendar harmonics are extrapolated from Jan–Oct seasonality.
 
+## Phase 7 — Scorer Validation & Clean-Checkout Reproducibility
+
+- **Official scorer verification**: Ran `python -m pip install -r requirements.txt` and `python score.py --predictions validation_predictions.csv --december-predictions data/december_chart_inputs.csv`, passing with `"Validated 12,000 final predictions."`, `"Validated 31 fixed December predictions."`, and generating `scorer_results/candidate_december.png`.
+- **Clean-checkout reproducibility**: Extracted a clean `HEAD` checkout with a brand-new `.venv`, installed `requirements.txt`, ran `python -m src.run_all --predict-only` and `score.py`, and confirmed byte-for-byte identical SHA256 hashes for both `validation_predictions.csv` (`E2B21739567C9698B51129648A1F8E3195CD801D625440013983C20DC61E2502`) and `data/december_chart_inputs.csv` (`709BBE1B2938FF5141194DEB5C91C09284440C7A195E645264158D7990E39386`).
+- **Tracked chart**: Unignored `scorer_results/candidate_december.png` in `.gitignore` so the official scorer chart is committed cleanly.
+
+
 
 
 

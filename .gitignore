@@ -13,8 +13,9 @@ __pycache__/
 # Notebooks
 .ipynb_checkpoints/
 
-# Generated scorer output
-scorer_results/
+# Generated scorer output (keep final chart tracked)
+scorer_results/*
+!scorer_results/candidate_december.png
 
 # OS / Editor artifacts
 .DS_Store
