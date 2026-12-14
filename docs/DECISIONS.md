@@ -58,6 +58,17 @@ This document records engineering decisions, modeling assumptions, data-handling
   2. **Unseen-city robustness**: Across 4 unseen-city holdout folds (8 held-out cities each, `37,204` OOF rows), `blend_no_market_index` achieved `4.0613%` MAPE, `$89.89` MAE, `3.7481%` WAPE, and `0.8523` R² using coordinate/region geometry with zero city-ID dependency.
   3. **December compatibility**: `data/december_chart_inputs.csv` lacks `market_index` and `quote_signal`; `blend_no_market_index` runs both `validation.csv` and `december_chart_inputs.csv` through the exact same feature pipeline without any imputed `market_index` mismatch.
 
+## Phase 6 — Final Full-Data Training & Prediction Generation
+
+- **Full-data refit**: Refit the selected `blend_no_market_index` champion (`50% LGBMRegressor` L1 + `50% HistGradientBoostingRegressor` L1 on `log(posted_rate)`) on all `48,000` rows of `data/train_test.csv` (`2025-01-01..2025-10-31`) and saved to `models/final_model.pkl`.
+- **Validation prediction alignment**: Predicted all `12,000` rows of `data/validation.csv` without dropping any rows, aligned `predicted_rate` to `data/validation_predictions_template.csv` by `load_id`, and verified `12,000` unique IDs, exact column order (`load_id,predicted_rate`), finite values, and strictly positive rates (`min=$211.54`, `max=$6,583.68`).
+- **December prediction path & limitations**:
+  - `data/december_chart_inputs.csv` (`31` rows for `2025-12-01..2025-12-31`, `Lexington -> Fort Wayne`, `360` mi, `Dry Van`, `32,000` lb) lacks `lat/lon`, `market_index`, and `quote_signal`.
+  - `DataCleaner` deterministically populates `Lexington` (`36.9915, -84.9988`) and `Fort Wayne` (`41.3156, -85.3621`) coordinates from the training city-coordinate map.
+  - Because `blend_no_market_index` excludes both `market_index` and `quote_signal`, December predictions use the exact same model and feature pipeline as `validation.csv` without artificial training-median `market_index` imputation.
+  - **Documented limitation**: Without `market_index`, December day-to-day variation (`$821.58–$838.64`, mean `$829.44`, `$2.304/mi`) reflects learned seasonal calendar curves (`month`, `day_of_week`, `day_of_year`) and lane/equipment/weight structure rather than any unobserved December-specific spot-market index shock. Furthermore, `train_test.csv` ends `2025-10-31`, so December calendar harmonics are extrapolated from Jan–Oct seasonality.
+
+
 
 
 
