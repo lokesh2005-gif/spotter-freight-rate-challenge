@@ -17,6 +17,11 @@ __pycache__/
 scorer_results/*
 !scorer_results/candidate_december.png
 
+# Intermediate dev model snapshots and raw stdout dumps
+models/*_dev_model.pkl
+reports/*_output.txt
+reports/eda_summary.json
+
 # OS / Editor artifacts
 .DS_Store
 Thumbs.db
